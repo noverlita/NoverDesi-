@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sistem Dua Massa–Dua Pegas</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--fg:#14203a;--mut:#5b6784;--line:#d9dfec;--c1:#2459d6;--c2:#d9602a;--c3:#12805c;--c4:#8a46b8;--err:#c22636;--errbg:#fdecee;--warn:#8a5a00;--wbg:#fff5da}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0c1222;--card:#141c33;--fg:#e8edf9;--mut:#9aa6c4;--line:#27314f;--c1:#6f9bff;--c2:#ff9a66;--c3:#4fd1a0;--c4:#cc93f2;--err:#ff8691;--errbg:#3a1822;--warn:#ffd074;--wbg:#33280f}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0c1222;--card:#141c33;--fg:#e8edf9;--mut:#9aa6c4;--line:#27314f;--c1:#6f9bff;--c2:#ff9a66;--c3:#4fd1a0;--c4:#cc93f2;--err:#ff8691;--errbg:#3a1822;--warn:#ffd074;--wbg:#33280f}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:20px 16px 48px}
+h1,h2,h3{font-family:Palatino,Georgia,serif;line-height:1.25;margin:0}
+h1{font-size:clamp(1.6rem,4vw,2.3rem)}h2{font-size:1.3rem;margin-bottom:8px}h3{font-size:1.02rem}
+.mut{color:var(--mut);font-size:.9rem;margin:4px 0}
+.top{display:flex;gap:12px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:16px;min-width:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:16px;margin-top:16px}
+.grid .card{margin-top:0}
+button,select,input{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 10px}
+button,select{cursor:pointer}button:hover{border-color:var(--c1)}button.on{background:var(--c1);color:var(--card);border-color:var(--c1)}
+:focus-visible{outline:2px solid var(--c1);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.pars{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px}
+.pars label{font-size:.85rem;color:var(--mut);display:block}
+.pars input{width:100%;background:var(--bg);color:var(--fg)}
+.pars input.bad{border:2px solid var(--err);background:var(--errbg)}
+.pars input.soso{border:2px solid var(--warn)}
+.msg{padding:10px 12px;border-radius:8px;margin-top:10px;font-size:.93rem;border-left:5px solid}
+.msg.e{background:var(--errbg);border-color:var(--err)}.msg.w{background:var(--wbg);border-color:var(--warn)}
+.msg b.t{display:block}.msg.e b.t{color:var(--err)}.msg.w b.t{color:var(--warn)}
+canvas{display:block;width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px}
+#sim{height:390px;max-width:420px;margin:8px auto 0;cursor:grab;touch-action:none}
+.ch{height:260px;margin-top:6px}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.84rem;margin-top:6px}
+.leg i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:5px}
+.read{font-size:.82rem;color:var(--mut);min-height:1.4em;font-variant-numeric:tabular-nums}
+.m{font-family:Cambria,"Cambria Math",Georgia,serif;background:var(--bg);padding:8px 12px;border-radius:6px;display:block;white-space:pre;overflow-x:auto;margin:6px 0 0}
+.step{border-top:1px solid var(--line);padding:14px 0 2px}
+.ind{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px;margin-top:10px}
+.ind div{background:var(--bg);border-radius:6px;padding:5px 9px;font-size:.82rem;color:var(--mut)}
+.ind b{display:block;color:var(--fg);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+
+html{scroll-behavior:smooth;scroll-padding-top:60px}
+body{font-family:"Plus Jakarta Sans",system-ui,sans-serif}
+h1,h2,h3{font-family:"Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:-.015em}
+.wrap{max-width:1160px;margin:0 auto;padding-left:16px;padding-right:16px}
+header{background:linear-gradient(120deg,#1b2a6b,#3446b8 55%,#6a3fb5);color:#fff;padding:36px 0 40px}
+header h1{font-size:clamp(1.8rem,5vw,2.9rem);font-weight:800}header p{margin:8px 0 0;opacity:.88}
+header .eyebrow{margin:0 0 6px;font-size:.78rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+header button{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.4)}
+nav{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto}
+nav a{padding:12px 14px;color:var(--mut);text-decoration:none;font-weight:600;font-size:.9rem;white-space:nowrap}nav a:hover{color:var(--c1)}
+main{padding-top:4px;padding-bottom:40px}
+.card,.step{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 1px 2px rgba(20,32,58,.05),0 8px 24px -16px rgba(20,32,58,.25)}
+button,select,input{border-radius:10px}
+#ex button,#exe button,#pp,#rs,header button,select{border-radius:999px;font-size:.9rem;font-weight:600;padding:7px 15px}
+#exe button{border-style:dashed;border-color:var(--err);color:var(--err)}
+#exe button.on{background:var(--err);color:var(--card)}
+.eh{margin-top:18px}
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px;align-items:start}
+.pars{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}.pars div{display:flex;flex-direction:column;justify-content:flex-end}
+.pars input{padding:9px 11px;font-weight:600}
+.row.center{justify-content:center}
+#kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(30%,150px),1fr));gap:12px;margin-top:16px}
+#kpi div{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--c1);border-radius:14px;padding:12px 14px;min-width:0}
+#kpi div:nth-child(even){border-top-color:var(--c2)}
+#kpi span,#kpi small{display:block;color:var(--mut);font-size:.8rem}#kpi b{font-size:1.45rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.sec{margin:32px 0 4px;font-size:1.6rem;font-weight:800}
+#steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:16px;margin-top:12px}
+.step{min-width:0}.step.wide{grid-column:1/-1;border:2px solid var(--c1)}
+.step h3{display:flex;gap:10px;align-items:center;font-size:1.1rem}
+.no{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:50%;background:var(--c1);color:var(--card);font-size:.9rem}
+.m{font-size:1.04rem;line-height:1.75;border-left:3px solid var(--c1);border-radius:8px;margin-top:10px}
+.m.final{white-space:pre-wrap;font-size:1.15rem}
+.tw{overflow-x:auto;margin-top:12px}table{width:100%;border-collapse:collapse;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;text-align:center;border-bottom:1px solid var(--line)}th{background:var(--bg);color:var(--mut);font-size:.8rem}
+.grid .card{margin-top:0}
+footer{text-align:center;color:var(--mut);font-size:.85rem;padding:20px 16px 32px}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap top">
+  <div><p class="eyebrow">Persamaan Diferensial Biasa</p><h1>Sistem Dua Massa–Dua Pegas</h1>
+  <p>Ubah nilainya, lalu lihat gerak, penyelesaian, dan grafiknya langsung berganti.</p></div>
+  <button id="theme" type="button">Ganti tema</button>
+ </div>
+</header>
+<nav><div class="wrap"><a href="#input">Parameter</a><a href="#solusi">Penyelesaian</a><a href="#grafik">Grafik</a><a href="#variasi">Variasi</a></div></nav>
+<main class="wrap">
+<section class="card">
+ <h2>Contoh siap pakai</h2>
+ <div class="row" id="ex"></div>
+ <h3 class="eh">Coba eror</h3>
+ <div class="row" id="exe"></div>
+</section>
+
+<div class="duo" id="input">
+<section class="card">
+ <h2>Parameter dan kondisi awal</h2>
+ <p class="mut">Tidak ada batas minimum atau maksimum. Desimal boleh pakai koma atau titik.</p>
+ <div class="pars" id="par"></div>
+ <div id="msgs" aria-live="polite"></div>
+ <div class="row" id="forcebox" hidden><label><input type="checkbox" id="force"> Tetap hitung, supaya terlihat apa yang terjadi kalau nilainya salah</label></div>
+</section>
+<section class="card" id="simcard">
+ <h2>Simulasi</h2>
+ <p class="mut">Tarik massa ke atas atau bawah untuk mengubah posisi awal.</p>
+ <canvas id="sim" aria-label="Simulasi dua massa dua pegas"></canvas>
+ <div class="row center"><button id="pp" type="button">Jeda</button><button id="rs" type="button">Ulang</button>
+ <label>Kecepatan <select id="sp"><option value=".25">0,25×</option><option value=".5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label></div>
+ <div class="ind" id="ind"></div>
+</section>
+</div>
+
+<div id="out">
+<div id="kpi"></div>
+<h2 class="sec" id="solusi">Penyelesaian</h2>
+<div id="steps"></div>
+<h2 class="sec" id="grafik">Grafik</h2>
+<p class="mut">Arahkan kursor atau sentuh grafik untuk membaca nilainya.</p>
+<div class="grid" id="charts"></div>
+<section class="card" id="variasi">
+ <h2>Frekuensi alami jika satu parameter diubah</h2>
+ <div class="row"><label>Parameter <select id="vp"><option value="k1">k₁</option><option value="k2" selected>k₂</option><option value="m1">m₁</option><option value="m2">m₂</option></select></label>
+ <label>Dari <input id="va" value="0,5" size="6" inputmode="text"></label><label>Sampai <input id="vb" value="5" size="6" inputmode="text"></label></div>
+ <div id="vmsg"></div><div id="vbox"></div>
+</section>
+</div>
+</main>
+<footer>Acuan: Boyce dan DiPrima, <i>Elementary Differential Equations</i>.</footer>
+
+<script>
+"use strict";
+const $=i=>document.getElementById(i);
+const DEF={m1:1,m2:1,k1:3,k2:2,u1:1,u2:0,v1:0,v2:0,F1:0,F2:0,Om:1,tmax:20};
+const FIELDS=[['m1','Massa m₁ (kg)'],['m2','Massa m₂ (kg)'],['k1','Pegas k₁ (N/m)'],['k2','Pegas k₂ (N/m)'],['u1','Posisi awal u₁(0)'],['u2','Posisi awal u₂(0)'],['v1','Kecepatan awal u₁′(0)'],['v2','Kecepatan awal u₂′(0)'],['F1','Gaya luar F₁'],['F2','Gaya luar F₂'],['Om','Frekuensi gaya Ω'],['tmax','Waktu maksimum (s)']];
+const NAME={m1:'m₁',m2:'m₂',k1:'k₁',k2:'k₂',u1:'u₁(0)',u2:'u₂(0)',v1:'u₁′(0)',v2:'u₂′(0)',F1:'F₁',F2:'F₂',Om:'Ω',tmax:'Waktu maksimum'};
+const EX=[['Ragam 1 (searah)',{u1:1,u2:2}],['Ragam 2 (berlawanan)',{u1:-2,u2:1}],['Gabungan',{}],['Gaya luar',{F1:1,Om:1.7,u1:0,tmax:40}],['Resonansi',{F1:.5,Om:1,u1:0,tmax:40}],['Layangan (beat)',{m1:1,m2:1,k1:10,k2:.5,tmax:60}]];
+const EXE=[['Massa negatif',{m1:-1}],['Massa nol',{m2:0}],['Pegas negatif',{k1:-3}],['Pegas putus (k₂ = 0)',{k2:0}],['Isian huruf',{m1:'abc'}],['Waktu negatif',{tmax:-5}],['Nilai ekstrem',{k1:1000000,m2:0.000001}]];
+const inp={};let S=null,T=0,play=true,speed=1,drag=0,charts=[];
+
+/* ---------- format ---------- */
+function f(x,d=4){
+ if(!isFinite(x))return isNaN(x)?'tidak terdefinisi':(x>0?'∞':'−∞');
+ const a=Math.abs(x);if(a<1e-10)return '0';
+ let s=(a>=1e6||a<1e-4)?x.toExponential(3):String(+x.toFixed(d));
+ return s.replace('.',',').replace(/-/g,'−')}
+const num=s=>{s=String(s).trim().replace(/−/g,'-').replace(',','.');return /^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(s)?Number(s):NaN};
+
+/* ---------- validasi ---------- */
+function validate(){
+ const p={},E=[],W=[];
+ const add=(L,k,t,d,hard)=>L.push({k,t,d,hard});
+ for(const [k] of FIELDS){const raw=inp[k].value.trim(),v=num(raw);p[k]=v;
+  if(raw==='')add(E,k,NAME[k]+' kosong','Isi dengan sebuah angka.',1);
+  else if(isNaN(v))add(E,k,NAME[k]+' bukan angka: "'+raw+'"','Gunakan angka saja, contoh 2 atau 1,5 atau 3e2.',1);
+  else if(!isFinite(v))add(E,k,NAME[k]+' terlalu besar','Melebihi batas angka yang bisa disimpan komputer.',1);}
+ for(const k of ['m1','m2']){if(p[k]<0)add(E,k,'Massa '+NAME[k]+' negatif ('+f(p[k])+')','Massa tidak mungkin negatif. Secara matematis percepatannya berbalik arah terhadap gaya.');
+  if(p[k]===0)add(E,k,'Massa '+NAME[k]+' = 0 (pembagian dengan nol)','Percepatan = gaya ÷ massa tidak terdefinisi, dan orde persamaan diferensial turun. Tidak bisa dihitung.',1)}
+ for(const k of ['k1','k2']){if(p[k]<0)add(E,k,'Konstanta pegas '+NAME[k]+' negatif ('+f(p[k])+')','Pegas seharusnya menarik kembali ke posisi setimbang. Jika negatif, pegas malah mendorong menjauh.');}
+ if(p.k1===0)add(E,'k1','k₁ = 0 (pegas atas putus)','Sistem tidak tergantung pada apa pun. Salah satu frekuensi menjadi nol.');
+ if(p.k2===0)add(E,'k2','k₂ = 0 (pegas bawah putus)','Kedua massa tidak terhubung, dan rumus u₂/u₁ membagi dengan nol.');
+ if(p.tmax<=0)add(E,'tmax','Waktu maksimum harus lebih dari 0','Grafik membutuhkan rentang waktu positif.',1);
+ if(p.tmax>10000)add(E,'tmax','Waktu maksimum terlalu panjang ('+f(p.tmax)+' s)','Grafik tidak akan terbaca dan browser bisa macet. Gunakan paling besar 10000 s.',1);
+ if(p.Om<0)add(W,'Om','Ω negatif','cos(−Ωt) = cos(Ωt), jadi hasilnya sama dengan Ω positif.');
+ for(const k of ['m1','m2','k1','k2'])if(p[k]>0&&(p[k]>1e4||p[k]<1e-3))add(W,k,'Nilai '+NAME[k]+' ekstrem ('+f(p[k])+')','Hasil masih dihitung, tetapi getarannya bisa terlalu cepat atau lambat untuk terlihat, dan galat pembulatan membesar.');
+ if(['u1','u2'].some(k=>Math.abs(p[k])>100))add(W,'u1','Simpangan awal sangat besar','Pada pegas nyata, hukum Hooke tidak berlaku lagi dan pegas bisa rusak.');
+ return{p,E,W}}
+
+/* ---------- matematika ---------- */
+function roots(p){
+ const a=p.m1*p.m2,b=p.m2*(p.k1+p.k2)+p.m1*p.k2,c=p.k1*p.k2,D=b*b-4*a*c,R={a,b,c,D};
+ if(D>=0){const q=(b+(b<0?-1:1)*Math.sqrt(D))/2;let x=q/a,y=q?c/q:0;R.l=[x,y].sort((m,n)=>m-n)}
+ else R.re=b/(2*a),R.im=Math.abs(Math.sqrt(-D)/(2*a));
+ return R}
+
+function analytic(p){
+ const R=roots(p),[l1,l2]=R.l,w=[Math.sqrt(l1),Math.sqrt(l2)],r=[l1,l2].map(l=>(p.k1+p.k2-p.m1*l)/p.k2);
+ const forced=p.F1!==0||p.F2!==0,O=p.Om,P={type:'none',A:[0,0]};
+ if(forced){
+  const i=[l1,l2].findIndex(l=>Math.abs(O*O-l)<=1e-6*l);
+  if(i>=0){const j=1-i,mm=n=>p.m1+p.m2*r[n]**2,F=n=>p.F1+r[n]*p.F2,aa=Math.abs(O),al=F(i)/(2*aa*mm(i)),be=F(j)/(mm(j)*([l1,l2][j]-O*O));
+   Object.assign(P,{type:'res',i,al,A:[be,be*r[j]],B:[al,al*r[i]],O:aa})}
+  else{const s1=p.k1+p.k2-p.m1*O*O,s2=p.k2-p.m2*O*O,det=s1*s2-p.k2**2;
+   Object.assign(P,{type:'cos',det,A:[(s2*p.F1+p.k2*p.F2)/det,(p.k2*p.F1+s1*p.F2)/det],O});
+   const near=w.findIndex(x=>Math.abs(Math.abs(O)-x)<.05*x);if(near>=0)P.near=near}}
+ const a=p.u1-P.A[0],b=p.u2-P.A[1],dr=r[1]-r[0];
+ const c=[(r[1]*a-b)/dr,(r[1]*p.v1-p.v2)/dr/w[0],(b-r[0]*a)/dr,(p.v2-r[0]*p.v1)/dr/w[1]];
+ const state=t=>{
+  const q=[0,1].map(n=>{const cs=Math.cos(w[n]*t),sn=Math.sin(w[n]*t),x=c[2*n],y=c[2*n+1];return[x*cs+y*sn,w[n]*(y*cs-x*sn)]});
+  const part=[0,0],dp=[0,0];
+  if(P.type!=='none'){const cs=Math.cos(P.O*t),sn=Math.sin(P.O*t);
+   for(let n=0;n<2;n++){part[n]=P.A[n]*cs;dp[n]=-P.A[n]*P.O*sn;if(P.type==='res'){part[n]+=P.B[n]*t*sn;dp[n]+=P.B[n]*(sn+P.O*t*cs)}}}
+  return[q[0][0]+q[1][0]+part[0],r[0]*q[0][0]+r[1]*q[1][0]+part[1],q[0][1]+q[1][1]+dp[0],r[0]*q[0][1]+r[1]*q[1][1]+dp[1],q[0][0],q[1][0],part[0]]};
+ return{R,w,r,P,c,state,forced}}
+
+function rk4(p){
+ const wm=Math.sqrt((Math.abs(p.k1)+2*Math.abs(p.k2))/Math.abs(p.m1)+Math.abs(p.k2/p.m2))+Math.abs(p.Om);
+ let h=Math.min(p.tmax/3000,.1/(wm||1)),n=Math.ceil(p.tmax/h),cut=false;
+ if(n>400000){n=400000;cut=true}else h=p.tmax/n;
+ const fn=(t,y)=>{const g=Math.cos(p.Om*t);return[y[2],y[3],(-(p.k1+p.k2)*y[0]+p.k2*y[1]+p.F1*g)/p.m1,(p.k2*y[0]-p.k2*y[1]+p.F2*g)/p.m2]};
+ let y=[p.u1,p.u2,p.v1,p.v2],blow=null;const every=Math.max(1,Math.floor(n/4000)),data=[y.slice()],ts=[0];
+ for(let i=0;i<n;i++){const t=i*h,a=fn(t,y),b=fn(t+h/2,y.map((v,j)=>v+h/2*a[j])),c=fn(t+h/2,y.map((v,j)=>v+h/2*b[j])),d=fn(t+h,y.map((v,j)=>v+h*c[j]));
+  y=y.map((v,j)=>v+h/6*(a[j]+2*b[j]+2*c[j]+d[j]));
+  if(y.some(v=>!(Math.abs(v)<1e12))){blow=(i+1)*h;break}
+  if((i+1)%every===0||i===n-1){data.push(y.slice());ts.push((i+1)*h)}}
+ const end=ts[ts.length-1]||h;
+ const state=t=>{let lo=0,hi=ts.length-1;while(hi-lo>1){const m=(lo+hi)>>1;ts[m]<=t?lo=m:hi=m}
+  if(!hi)return data[0];const g=Math.max(0,Math.min(1,(t-ts[lo])/(ts[hi]-ts[lo])));return data[lo].map((v,j)=>v+(data[hi][j]-v)*g)};
+ return{state,end,blow,cut}}
+
+/* ---------- hitung ulang ---------- */
+function msg(type,t,d){return '<div class="msg '+type+'"><b class="t">'+(type==='e'?'⛔ EROR: ':'⚠ PERINGATAN: ')+esc(t)+'</b>'+esc(d)+'</div>'}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function update(){
+ const {p,E,W}=validate();
+ for(const [k] of FIELDS){inp[k].className=E.some(e=>e.k===k)?'bad':W.some(e=>e.k===k)?'soso':''}
+ const hard=E.some(e=>e.hard),force=$('force').checked;
+ $('forcebox').hidden=!E.length||hard;
+ let html=E.map(e=>msg('e',e.t,e.d)).join('')+W.map(e=>msg('w',e.t,e.d)).join('');
+ S=null;
+ if(!E.length||(!hard&&force)){
+  if(!E.length){const A=analytic(p);
+   if([...A.c,...A.w,...A.r,...A.P.A].every(isFinite)){
+    S={p,A,state:A.state,end:p.tmax,ok:true};
+    if(A.P.type==='res')html+=msg('w','Resonansi: Ω sama dengan ω'+'₁₂'[A.P.i],Math.abs(A.P.al)>1e-12?'Amplitudo membesar terus sebanding dengan waktu t.':'Arah gaya tidak memicu ragam ini, jadi amplitudo tidak membesar.');
+    else if(A.P.near!=null)html+=msg('w','Hampir resonansi','Ω dekat dengan ω'+'₁₂'[A.P.near]+', sehingga amplitudo menjadi besar.');
+    if(Math.max(A.w[1],A.forced?Math.abs(p.Om):0)*p.tmax>2500)html+=msg('w','Getaran terlalu cepat untuk grafik ini','Ada lebih dari 400 getaran dalam rentang waktu, sehingga bentuk grafik bisa menipu. Perkecil waktu maksimum.');
+   }else html+=msg('e','Hasil tidak terhingga','Nilai terlalu ekstrem sehingga perhitungan melampaui ketelitian komputer.');
+  }else{
+   const N=rk4(p);S={p,A:null,state:N.state,end:N.end,ok:false};
+   html+=msg('w','Mode paksa','Hasil di bawah hanya akibat matematis dari nilai yang salah (dihitung numerik, Runge–Kutta orde 4), bukan gerak benda nyata.');
+   if(N.blow!=null)html+=msg('e','Solusi meledak pada t ≈ '+f(N.blow,3)+' s','Simpangan atau kecepatan melewati 10¹². Grafik dihentikan sebelum titik itu.');
+   if(N.cut)html+=msg('w','Perhitungan numerik tidak teliti','Langkah yang dibutuhkan terlalu banyak.');
+  }
+ }
+ $('msgs').innerHTML=html;$('out').hidden=$('simcard').hidden=!S;T=0;
+ if(S){steps();sample();drawAll();vari()}}
+
+/* ---------- penyelesaian ---------- */
+function sum(terms){let s='';for(const [c,x] of terms){if(Math.abs(c)<1e-10)continue;const a=f(Math.abs(c)),co=(a==='1'&&x)?'':a+(x?' ':'');s+=(s?(c<0?' − ':' + '):(c<0?'−':''))+co+x}return s||'0'}
+function steps(){
+ const p=S.p,forced=p.F1!==0||p.F2!==0,g=v=>v<0?'('+f(v)+')':f(v);let h='',n=0;
+ const add=(t,b,wide)=>{n++;h+='<article class="step'+(wide?' wide':'')+'"><h3><span class="no">'+n+'</span>'+t+'</h3>'+b+'</article>'},M=s=>'<span class="m">'+s+'</span>';
+ const table=(head,rows)=>'<div class="tw"><table><tr>'+head.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</table></div>';
+ const wt=x=>(f(x)==='1'?'':f(x))+'t',cosF=forced?' cos('+wt(p.Om)+')':'';
+ add('Persamaan gerak','<p class="mut">Hukum II Newton untuk tiap massa.</p>'+M('m₁u₁″ = −(k₁+k₂)u₁ + k₂u₂'+(forced?' + F₁cos Ωt':'')+'\nm₂u₂″ = k₂u₁ − k₂u₂'+(forced?' + F₂cos Ωt':''))+'<p class="mut">Dengan nilai saat ini:</p>'+M(g(p.m1)+' u₁″ = −'+g(p.k1+p.k2)+' u₁ + '+g(p.k2)+' u₂'+(forced?' + '+g(p.F1)+cosF:'')+'\n'+g(p.m2)+' u₂″ = '+g(p.k2)+' u₁ − '+g(p.k2)+' u₂'+(forced?' + '+g(p.F2)+cosF:'')));
+ const R=S.ok?S.A.R:roots(p);
+ add('Persamaan karakteristik','<p class="mut">Substitusi u = v·e<sup>rt</sup>, dengan λ = −r² = ω².</p>'+M('m₁m₂λ² − [m₂(k₁+k₂) + m₁k₂]λ + k₁k₂ = 0\n'+f(R.a)+' λ² − '+g(R.b)+' λ + '+g(R.c)+' = 0\n\nD = b² − 4ac = '+f(R.D)+'\n'+(R.l?'λ₁ = '+f(R.l[0],5)+'\nλ₂ = '+f(R.l[1],5):'λ = '+f(R.re,5)+' ± '+f(R.im,5)+' i  (kompleks)')));
+ if(!S.ok){
+  const why=!R.l?'λ kompleks: solusi berosilasi dengan amplitudo yang tumbuh eksponensial.':R.l[0]<0?'Ada λ negatif, sehingga ω = √λ imajiner. Cos dan sin berubah menjadi e^(√(−λ) t): simpangan tumbuh eksponensial.':R.l[0]===0?'Ada λ = 0: ragam itu tidak bergetar (suku c₁ + c₂t).':'Kedua λ positif, tetapi nilai parameternya tidak sah secara fisika.';
+  add('Kenapa berhenti di sini?','<div class="msg e">'+why+' Frekuensi, rasio amplitudo, dan solusi getaran hanya berlaku untuk m dan k positif.</div>');
+ }else{
+  const {w,r,c,P}=S.A,T=w.map(x=>2*Math.PI/x),amp=[Math.hypot(c[0],c[1]),Math.hypot(c[2],c[3])];
+  add('Frekuensi dan periode',M('ω = √λ      f = ω / 2π      T = 2π / ω')+table(['Ragam','ω (rad/s)','f (Hz)','T (s)'],[0,1].map(i=>[i+1,f(w[i],5),f(w[i]/(2*Math.PI),5),f(T[i],5)])));
+  add('Rasio amplitudo',M('r = A₂/A₁ = (k₁+k₂ − m₁λ) / k₂\nr₁ = ('+f(p.k1+p.k2)+' − '+g(p.m1)+'·'+f(R.l[0])+') / '+f(p.k2)+' = '+f(r[0])+'\nr₂ = ('+f(p.k1+p.k2)+' − '+g(p.m1)+'·'+f(R.l[1])+') / '+f(p.k2)+' = '+f(r[1]))+table(['Ragam','A₂/A₁','Arah gerak','Amplitudo m₁','Amplitudo m₂'],[0,1].map(i=>[i+1,f(r[i]),r[i]>0?'searah':'berlawanan',f(amp[i]),f(Math.abs(r[i])*amp[i])]))+'<p class="mut">Amplitudo tiap massa pada ragam itu mengikuti kondisi awal (tanpa bagian gaya luar).</p>');
+  const C=i=>'cos('+wt(w[i])+')',Sn=i=>'sin('+wt(w[i])+')';
+  const part=k=>{if(P.type==='none')return[];const o=wt(P.O),L=[[P.A[k],P.O===0?'':'cos('+o+')']];if(P.type==='res')L.push([P.B[k],'t sin('+o+')']);return L};
+  const up=forced?[' + u₁ₚ(t)',' + u₂ₚ(t)']:['',''];
+  let um=M('u₁(t) = c₁ '+C(0)+' + c₂ '+Sn(0)+'\n      + c₃ '+C(1)+' + c₄ '+Sn(1)+up[0]+'\n\nu₂(t) = '+g(r[0])+' [c₁ '+C(0)+' + c₂ '+Sn(0)+']\n      + '+g(r[1])+' [c₃ '+C(1)+' + c₄ '+Sn(1)+']'+up[1]);
+  if(forced)um+='<p class="mut">Solusi partikular akibat gaya luar'+(P.type==='res'?' (resonansi, Ω = ω'+'₁₂'[P.i]+', memuat t sin Ωt)':' (tebakan A cos Ωt, determinan = '+f(P.det,5)+')')+':</p>'+M('u₁ₚ = '+sum(part(0))+'\nu₂ₚ = '+sum(part(1)));
+  add('Solusi umum',um);
+  const a=p.u1-P.A[0],b=p.u2-P.A[1];
+  add('Konstanta dan kondisi awal',table(['u₁(0)','u₂(0)','u₁′(0)','u₂′(0)'],[[f(p.u1),f(p.u2),f(p.v1),f(p.v2)]])+M('c₁ + c₃ = '+f(a)+'\n'+g(r[0])+' c₁ + '+g(r[1])+' c₃ = '+f(b)+'\n'+f(w[0])+' c₂ + '+f(w[1])+' c₄ = '+f(p.v1)+'\n'+g(r[0]*w[0])+' c₂ + '+g(r[1]*w[1])+' c₄ = '+f(p.v2))+table(['c₁','c₂','c₃','c₄'],[c.map(x=>f(x,5))]));
+  const sol=k=>{const m=k?r:[1,1];return sum([[m[0]*c[0],C(0)],[m[0]*c[1],Sn(0)],[m[1]*c[2],C(1)],[m[1]*c[3],Sn(1)],...part(k)])};
+  add('Solusi khusus','<span class="m final">u₁(t) = '+sol(0)+'\n\nu₂(t) = '+sol(1)+'</span>',1);
+ }
+ $('steps').innerHTML=h;
+ const K=S.ok?[['ω₁',f(S.A.w[0]),'rad/s'],['ω₂',f(S.A.w[1]),'rad/s'],['T₁',f(2*Math.PI/S.A.w[0],3),'s'],['T₂',f(2*Math.PI/S.A.w[1],3),'s'],['Rasio ragam 1',f(S.A.r[0],3),'A₂/A₁'],['Rasio ragam 2',f(S.A.r[1],3),'A₂/A₁']]:[];
+ $('kpi').innerHTML=K.map(k=>'<div><span>'+k[0]+'</span><b>'+k[1]+'</b><small>'+k[2]+'</small></div>').join('')}
+
+/* ---------- grafik ---------- */
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function makeChart(box,title,note,xl,yl){
+ const el=document.createElement('section');el.className='card';
+ el.innerHTML='<h3>'+title+'</h3><p class="mut">'+note+'</p><canvas class="ch" role="img" aria-label="'+title+'"></canvas><div class="leg"></div><div class="read"></div>';
+ box.appendChild(el);const o={el,cv:el.querySelector('canvas'),leg:el.querySelector('.leg'),rd:el.querySelector('.read'),xl,yl,series:[]};
+ const move=e=>{if(!o.map)return;const b=o.cv.getBoundingClientRect(),mx=e.clientX-b.left,my=e.clientY-b.top;let best=null,bd=1e18;
+  o.series.forEach(s=>s.x.forEach((x,i)=>{if(!isFinite(s.y[i]))return;const dx=o.map.X(x)-mx,dy=o.map.Y(s.y[i])-my,d=o.xy?dx*dx+dy*dy:dx*dx*1e4+dy*dy;if(d<bd){bd=d;best=[x,i,s]}}));
+  if(!best)return;o.rd.textContent=o.xy?best[2].n+': '+o.xl+' = '+f(best[0])+', '+o.yl+' = '+f(best[2].y[best[1]]):o.xl+' = '+f(best[0],3)+'   '+o.series.map(s=>s.n+' = '+f(s.y[best[1]])).join('   ')};
+ o.cv.addEventListener('pointermove',move);o.cv.addEventListener('pointerdown',move);return o}
+function ticks(a,b,n){const s0=(b-a)/n,m=10**Math.floor(Math.log10(s0)),s=m*([1,2,5,10].find(k=>k*m>=s0)),o=[];for(let v=Math.ceil(a/s)*s;v<=b+s*1e-6&&o.length<20;v+=s)o.push(v);return o}
+function draw(o,marker){
+ const cv=o.cv,W=cv.clientWidth,H=cv.clientHeight,d=devicePixelRatio||1;if(!W)return;
+ cv.width=W*d;cv.height=H*d;const g=cv.getContext('2d');g.setTransform(d,0,0,d,0,0);
+ let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;
+ o.series.forEach(s=>s.x.forEach((x,i)=>{const y=s.y[i];if(isFinite(x)&&isFinite(y)){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}}));
+ if(o.ylim){y0=Math.max(y0,o.ylim[0]);y1=Math.min(y1,o.ylim[1])}
+ g.font='11px system-ui,sans-serif';g.fillStyle=css('--mut');
+ if(!(x1>=x0)){g.fillText('Tidak ada data yang bisa digambar',12,24);o.map=null;return}
+ if(x1-x0<1e-12){x0-=1;x1+=1}if(y1-y0<1e-9*Math.max(1,Math.abs(y1))){y0-=1;y1+=1}
+ const pad=(y1-y0)*.07;y0-=pad;y1+=pad;
+ const l=62,r=14,t=22,b=36,X=v=>l+(v-x0)/(x1-x0)*(W-l-r),Y=v=>H-b-(v-y0)/(y1-y0)*(H-t-b);o.map={X,Y};
+ g.strokeStyle=css('--line');g.lineWidth=1;g.textBaseline='middle';
+ const tf=v=>Math.abs(v)>=1e4?v.toExponential(1).replace('.',','):f(v,3);
+ g.textAlign='right';ticks(y0,y1,5).forEach(v=>{g.beginPath();g.moveTo(l,Y(v));g.lineTo(W-r,Y(v));g.stroke();g.fillText(tf(v),l-5,Y(v))});
+ g.textAlign='center';ticks(x0,x1,W<420?4:7).forEach(v=>{g.beginPath();g.moveTo(X(v),t);g.lineTo(X(v),H-b);g.stroke();g.fillText(tf(v),X(v),H-b+11)});
+ g.fillText(o.xl,(l+W-r)/2,H-8);g.textAlign='left';g.fillText(o.yl,6,10);
+ g.save();g.beginPath();g.rect(l,t,W-l-r,H-t-b);g.clip();
+ o.series.forEach(s=>{g.strokeStyle=css(s.c);g.lineWidth=1.8;g.setLineDash(s.dash||[]);g.beginPath();let pen=false;
+  s.x.forEach((x,i)=>{const y=s.y[i];if(!isFinite(y)){pen=false;return}const py=Math.max(-1e5,Math.min(1e5,Y(y)));pen?g.lineTo(X(x),py):g.moveTo(X(x),py);pen=true});g.stroke()});
+ g.setLineDash([]);
+ (o.vlines||[]).forEach(v=>{if(v.x<x0||v.x>x1)return;g.strokeStyle=css(v.c);g.setLineDash([5,4]);g.beginPath();g.moveTo(X(v.x),t);g.lineTo(X(v.x),H-b);g.stroke();g.setLineDash([]);g.fillStyle=css(v.c);g.fillText(v.n,X(v.x)+3,t+8)});
+ g.restore();
+ o.leg.innerHTML=o.series.map(s=>'<span><i style="background:var('+s.c+')"></i>'+s.n+'</span>').join('')}
+const C={};
+function buildCharts(){
+ const b=$('charts');
+ C.u=makeChart(b,'Simpangan terhadap waktu','Posisi kedua massa.','t (s)','u (m)');
+ C.v=makeChart(b,'Kecepatan terhadap waktu','Turunan pertama simpangan.','t (s)','u′ (m/s)');
+ C.ph=makeChart(b,'Potret fase','Kecepatan terhadap simpangan tiap massa.','u (m)','u′ (m/s)');
+ C.xy=makeChart(b,'Lintasan u₂ terhadap u₁','Garis lurus berarti hanya satu ragam yang aktif.','u₁ (m)','u₂ (m)');
+ C.en=makeChart(b,'Energi','Tanpa gaya luar, energi total tetap.','t (s)','energi (J)');
+ C.sp=makeChart(b,'Regangan pegas','Positif meregang, negatif tertekan.','t (s)','ΔL (m)');
+ C.md=makeChart(b,'Uraian ragam pada u₁','Bagian-bagian yang dijumlahkan menjadi u₁.','t (s)','u₁ (m)');
+ C.fr=makeChart(b,'Respons frekuensi','Amplitudo getaran paksa untuk berbagai Ω (jika F₁ = F₂ = 0, dipakai F₁ = 1). Puncak = resonansi; sumbu tegak dipotong.','Ω (rad/s)','|A| (m)');
+ C.ph.xy=C.xy.xy=true;charts=Object.values(C)}
+function sample(){
+ const p=S.p,w=S.ok?S.A.w[1]:20,n=Math.max(800,Math.min(5000,Math.ceil(S.end*Math.max(w,Math.abs(p.Om))*4)));
+ const t=[],q=[];for(let i=0;i<=n;i++){t.push(S.end*i/n);q.push(S.state(t[i]))}
+ const col=j=>q.map(a=>a[j]),mk=(n,c,y,x=t,dash)=>({n,c,x,y,dash});
+ S.max=q.reduce((m,a)=>Math.max(m,Math.abs(a[0]),Math.abs(a[1])),0);
+ C.u.series=[mk('u₁','--c1',col(0)),mk('u₂','--c2',col(1))];
+ C.v.series=[mk('u₁′','--c1',col(2)),mk('u₂′','--c2',col(3))];
+ C.ph.series=[mk('massa 1','--c1',col(2),col(0)),mk('massa 2','--c2',col(3),col(1))];
+ C.xy.series=[mk('lintasan','--c4',col(1),col(0))];
+ const K=q.map(a=>.5*p.m1*a[2]**2+.5*p.m2*a[3]**2),U=q.map(a=>.5*p.k1*a[0]**2+.5*p.k2*(a[1]-a[0])**2);
+ C.en.series=[mk('kinetik','--c1',K),mk('potensial','--c2',U),mk('total','--c3',K.map((v,i)=>v+U[i]))];
+ C.sp.series=[mk('pegas 1 (u₁)','--c1',col(0)),mk('pegas 2 (u₂ − u₁)','--c2',q.map(a=>a[1]-a[0]))];
+ C.md.el.hidden=C.fr.el.hidden=!S.ok;
+ C.md.series=[];C.fr.series=[];C.fr.vlines=[];
+ if(S.ok){
+  C.md.series=[mk('u₁ total','--fg',col(0)),mk('ragam 1','--c1',col(4)),mk('ragam 2','--c2',col(5))];
+  if(S.A.forced)C.md.series.push(mk('partikular','--c3',col(6)));
+  const F1=S.A.forced?p.F1:1,F2=p.F2,w2=S.A.w[1],x=[],a=[],bb=[];
+  for(let i=0;i<=900;i++){const O=2*w2*i/900,s1=p.k1+p.k2-p.m1*O*O,s2=p.k2-p.m2*O*O,det=s1*s2-p.k2**2;x.push(O);a.push(Math.abs((s2*F1+p.k2*F2)/det));bb.push(Math.abs((p.k2*F1+s1*F2)/det))}
+  const base=Math.max(a[0],bb[0])||1;C.fr.ylim=[0,base*8];
+  C.fr.series=[mk('|A₁|','--c1',a,x),mk('|A₂|','--c2',bb,x)];
+  C.fr.vlines=[{x:S.A.w[0],c:'--c3',n:'ω₁'},{x:w2,c:'--c4',n:'ω₂'}];
+ }}
+function drawAll(){charts.forEach(c=>{c.rd.textContent='';draw(c)});if(V)draw(V)}
+let V=null;
+function vari(){
+ const a=num($('va').value),b=num($('vb').value),k=$('vp').value;
+ $('vmsg').innerHTML='';V.series=[];
+ if(!isFinite(a)||!isFinite(b)||a===b)$('vmsg').innerHTML=msg('e','Rentang tidak sah','Isi dua angka yang berbeda.');
+ else{const x=[],y=[],z=[];let bad=0;
+  for(let i=0;i<=300;i++){const q={...S.p,[k]:a+(b-a)*i/300};x.push(q[k]);const R=q.m1>0&&q.m2>0&&q.k1>0&&q.k2>0?roots(q):null;if(!R)bad++;y.push(R?Math.sqrt(R.l[0]):NaN);z.push(R?Math.sqrt(R.l[1]):NaN)}
+  if(bad)$('vmsg').innerHTML=msg('e','Sebagian rentang tidak sah','Massa dan pegas harus positif. Bagian yang salah tidak digambar.');
+  V.xl='nilai '+NAME[k];V.series=[{n:'ω₁',c:'--c1',x,y},{n:'ω₂',c:'--c2',x,y:z}]}
+ V.rd.textContent='';draw(V)}
+
+/* ---------- simulasi ---------- */
+const Y1=135,Y2=275;let scale=40;
+function spring(g,x,a,b){const n=7,s=(b-a)/(n*2+2);let y=a+s;g.beginPath();g.moveTo(x,a);g.lineTo(x,y);for(let i=0;i<n*2;i++){y+=s;g.lineTo(x+(i%2?-12:12),y)}g.lineTo(x,b);g.stroke()}
+function sim(){
+ const cv=$('sim'),W=cv.clientWidth,d=devicePixelRatio||1;if(!W)return;
+ if(cv.width!==Math.round(W*d)){cv.width=Math.round(W*d);cv.height=390*d}
+ const g=cv.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,390);
+ const q=S.state(T),p=S.p,x=W/2;if(!drag)scale=Math.min(40,45/(S.max||1));
+ const y1=Y1+Math.max(-70,Math.min(110,q[0]*scale)),y2=Y2+Math.max(-90,Math.min(90,q[1]*scale));
+ g.fillStyle=css('--mut');g.fillRect(x-70,18,140,4);g.strokeStyle=css('--mut');g.lineWidth=2;
+ spring(g,x,22,y1-18);spring(g,x,y1+18,y2-18);
+ g.strokeStyle=css('--line');g.setLineDash([4,4]);[Y1,Y2].forEach(y=>{g.beginPath();g.moveTo(x-90,y);g.lineTo(x+90,y);g.stroke()});g.setLineDash([]);
+ [[y1,'--c1','m₁',p.m1],[y2,'--c2','m₂',p.m2]].forEach(m=>{const w=90+Math.min(60,Math.abs(m[3])*8);
+  g.fillStyle=css(m[3]<0?'--err':m[1]);g.fillRect(x-w/2,m[0]-18,w,36);g.fillStyle=css('--card');g.font='600 13px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText(m[2]+' = '+f(m[3],2),x,m[0])});
+ g.fillStyle=css('--mut');g.font='12px system-ui';g.textAlign='left';g.fillText('t = '+f(T,2)+' s',10,378);
+ const v=[q[0],q[1],q[2],q[3]];[...$('ind').children].forEach((e,i)=>e.lastChild.textContent=f(v[i],3))}
+let last=0;
+function frame(ts){const dt=Math.min((ts-last)/1000,.1);last=ts;
+ if(S){if(play&&!drag){T+=dt*speed;if(T>S.end)T=0}sim()}requestAnimationFrame(frame)}
+
+/* ---------- kontrol ---------- */
+function load(o){const v={...DEF,...o};for(const k in v)inp[k].value=String(v[k]).replace('.',',');$('force').checked=false;update()}
+for(const [k,l] of FIELDS){const d=document.createElement('div');d.innerHTML='<label for="n_'+k+'">'+l+'</label><input id="n_'+k+'" type="text" autocomplete="off">';$('par').appendChild(d);inp[k]=d.lastChild;inp[k].addEventListener('input',update)}
+for(const [box,list] of [['ex',EX],['exe',EXE]])list.forEach(([n,o])=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.onclick=()=>{document.querySelectorAll('#ex button,#exe button').forEach(x=>x.classList.toggle('on',x===b));load(o)};$(box).appendChild(b)});
+{const b=document.createElement('button');b.type='button';b.textContent='Kembalikan bawaan';b.onclick=()=>load({});$('ex').appendChild(b)}
+['u₁ (m)','u₂ (m)','u₁′ (m/s)','u₂′ (m/s)'].forEach(n=>{const d=document.createElement('div');d.innerHTML=n+'<b></b>';$('ind').appendChild(d)});
+buildCharts();V=makeChart($('vbox'),'ω₁ dan ω₂','Parameter lain memakai nilai saat ini.','nilai','ω (rad/s)');
+$('force').onchange=update;
+['vp','va','vb'].forEach(i=>$(i).addEventListener('input',()=>S&&vari()));
+$('pp').onclick=function(){play=!play;this.textContent=play?'Jeda':'Lanjut'};
+$('rs').onclick=()=>T=0;$('sp').onchange=function(){speed=+this.value};
+$('theme').onclick=()=>{const e=document.documentElement,dk=e.dataset.theme?e.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;e.dataset.theme=dk?'light':'dark';if(S)drawAll()};
+{const cv=$('sim'),py=e=>e.clientY-cv.getBoundingClientRect().top;
+ cv.onpointerdown=e=>{if(!S)return;const q=S.state(T),y=py(e),a=Math.abs(y-Y1-q[0]*scale),b=Math.abs(y-Y2-q[1]*scale);if(Math.min(a,b)>34)return;drag=a<b?1:2;cv.setPointerCapture(e.pointerId);
+  inp.u1.value=f(q[0],2).replace('−','-');inp.u2.value=f(q[1],2).replace('−','-');inp.v1.value=inp.v2.value='0';const s=scale;update();scale=s};
+ cv.onpointermove=e=>{if(!drag||!S)return;const s=scale,v=(py(e)-(drag===1?Y1:Y2))/s;inp['u'+drag].value=String(+v.toFixed(2)).replace('.',',');update();scale=s};
+ cv.onpointerup=cv.onpointercancel=()=>{drag=0;T=0}}
+addEventListener('resize',()=>S&&drawAll());
+load({});requestAnimationFrame(frame);
+</script>
+</body>
+</html>
